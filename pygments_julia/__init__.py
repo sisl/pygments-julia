@@ -15,7 +15,7 @@ import re
 from pygments.lexer import Lexer, RegexLexer, bygroups, do_insertions, \
     words, include
 from pygments.token import Text, Comment, Operator, Keyword, Name, String, \
-    Number, Punctuation, Generic
+    Number, Punctuation, Generic, Literal
 from pygments.util import shebang_matches
 
 # unirange was removed from Pygments >=2.12; provide a local fallback.
@@ -99,7 +99,9 @@ class Julia1Lexer(RegexLexer):
             (base_module_func, Name.Builtin),
 
             # regular functions
-            (r'\b(?:(' + allowed_variable + r')\.?(?=\())', Name.Function),
+            # Symbols such as ∇ can start a name without a word boundary.
+            (r'(?<!\w)(?!' + symb_op_unicode + r')' + allowed_variable +
+             r'\.?(?=\()', Name.Function),
 
             # anonymous functions
             (r'(' + symb_id + r'+)\s*(->)', bygroups(Name.Variable, Operator)),
